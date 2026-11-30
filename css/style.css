@@ -351,30 +351,66 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ————— 展厅页 ————— */
 .period-hero { padding: 76px 0 10px; position: relative; }
+.chapter-head {
+  display: grid; grid-template-columns: 1.02fr 0.98fr;
+  gap: clamp(36px, 5.5vw, 76px); align-items: center;
+}
 .period-hero .num {
   font-family: var(--serif); font-size: clamp(76px, 10.5vw, 148px); line-height: 0.86;
   font-weight: 600; color: var(--accent); opacity: 0.9; letter-spacing: -0.01em;
+  overflow: hidden;
+}
+/* 章号自下升起，与标题、金线构成同一条入场序列 */
+.period-hero .num > span {
+  display: block; transform: translateY(102%);
+  animation: lineUp 1.15s var(--ease) .05s forwards;
 }
 .period-hero h1 {
   font-size: clamp(30px, 3.6vw, 46px); font-weight: 600;
-  letter-spacing: 0.03em; margin-top: 10px; line-height: 1.3;
+  letter-spacing: 0.03em; margin: 10px 0 0; line-height: 1.3;
   text-wrap: balance;
 }
+.period-hero h1 .line { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.06em; }
+.period-hero h1 .line > span {
+  display: block; transform: translateY(105%);
+  animation: lineUp 1s var(--ease) .18s forwards;
+}
+.period-hero .hero-rule { margin: 24px 0 0; animation-delay: .36s; }
 .period-hero .en {
   font-family: var(--sans); font-size: 12px; letter-spacing: 0.1em;
   color: var(--ink-3); margin-top: 12px;
+  opacity: 0; animation: softUp .8s var(--ease) .44s forwards;
 }
 .period-hero .meta-line {
-  display: flex; gap: 30px; flex-wrap: wrap; margin-top: 24px; padding-top: 16px;
+  display: flex; gap: 30px; flex-wrap: wrap; margin-top: 22px; padding-top: 16px;
   border-top: 1px solid var(--line);
-  font-family: var(--sans); font-size: 12px; color: var(--ink-2); letter-spacing: 0.1em;
+  font-family: var(--sans); font-size: 12px; color: var(--ink-2); letter-spacing: 0.06em;
+  opacity: 0; animation: softUp .8s var(--ease) .54s forwards;
 }
 .period-hero .meta-line b { color: var(--accent); font-weight: 600; }
 
+/* 本章封面：与首页主图同一套揭开方式 */
+.chapter-cover { margin: 0; width: 100%; }
+.chapter-cover .frame {
+  width: 100%; aspect-ratio: var(--ar, 0.8);
+  background: var(--mat); padding: 14px; border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft); overflow: hidden;
+}
+.chapter-cover .frame img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  animation: heroReveal 1.3s var(--ease) .26s both, heroDrift 30s ease-out 1.7s both;
+}
+.chapter-cover figcaption {
+  display: flex; justify-content: space-between; gap: 12px;
+  margin-top: 11px; font-family: var(--sans); font-size: 11.5px;
+  letter-spacing: 0.04em; color: var(--ink-3);
+  opacity: 0; animation: softUp .8s var(--ease) .9s forwards;
+}
+
 .preface { max-width: 780px; margin: 64px auto 0; padding-top: 38px; border-top: 1px solid var(--line-2); }
 .preface h2 {
-  font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.3em;
-  color: var(--ink-3); margin-bottom: 26px; text-transform: uppercase;
+  font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.1em;
+  color: var(--ink-3); margin-bottom: 26px;
 }
 .preface p { font-size: 16.5px; line-height: 2; color: var(--ink); margin-bottom: 22px; text-align: justify; letter-spacing: 0.01em; text-wrap: pretty; }
 .preface-year {
@@ -392,6 +428,41 @@ button { font-family: inherit; cursor: pointer; }
   border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2);
 }
 .hall-empty p { font-size: 15.5px; line-height: 2; color: var(--ink-2); max-width: 34em; margin-bottom: 22px; }
+
+/* ————— 章末交接：把读者交给下一展厅 ————— */
+.chapter-next {
+  display: grid; grid-template-columns: 1fr 320px;
+  gap: clamp(28px, 5vw, 64px); align-items: center;
+  margin-top: 104px; padding-top: 40px; border-top: 1px solid var(--line-2);
+}
+.chapter-next-fig {
+  order: 2; margin: 0; overflow: hidden; aspect-ratio: 4 / 3;
+  background: var(--mat); border: 1px solid var(--line);
+}
+.chapter-next-fig img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 1.4s var(--ease);
+}
+.chapter-next:hover .chapter-next-fig img { transform: scale(1.05); }
+.chapter-next-body {
+  order: 1; display: flex; flex-direction: column; align-items: flex-start;
+}
+.chapter-next .dir {
+  font-family: var(--sans); font-size: 12px; letter-spacing: 0.06em; color: var(--ink-3);
+}
+.chapter-next strong {
+  font-size: clamp(26px, 3vw, 40px); font-weight: 600;
+  letter-spacing: 0.02em; line-height: 1.3; margin: 12px 0 10px;
+}
+.chapter-next .yrs {
+  font-family: var(--sans); font-size: 12.5px; letter-spacing: 0.04em; color: var(--ink-3);
+}
+.chapter-next .go {
+  margin-top: 26px; display: inline-flex; align-items: center; gap: 9px;
+  font-family: var(--sans); font-size: 12.5px; letter-spacing: 0.06em; color: var(--gold-deep);
+}
+.chapter-next .arrow { transition: transform .45s var(--ease); }
+.chapter-next:hover .arrow { transform: translateX(7px); }
 
 /* ————— 作品网格 ————— */
 .works-grid {
@@ -623,7 +694,9 @@ button { font-family: inherit; cursor: pointer; }
   /* 关掉动效后，靠动画显影的元素必须直接可见，否则会整块留白 */
   .hero h1 .line > span,
   .hero .lead, .hero-quote, .hero-actions,
-  .hero-fig figcaption { opacity: 1 !important; transform: none !important; }
+  .hero-fig figcaption,
+  .period-hero .en, .period-hero .meta-line,
+  .chapter-cover figcaption { opacity: 1 !important; transform: none !important; }
   .hero-rule { transform: none !important; }
   .hero-fig .frame img { clip-path: none !important; }
   .is-loading img { opacity: 1 !important; }
@@ -653,6 +726,12 @@ button { font-family: inherit; cursor: pointer; }
   .search-form input { width: 132px; }
   .search-form input:focus { width: 168px; }
   .timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 24px; }
+  /* 展厅页单列：先立章节，再放封面；封面限高避免一屏全是画 */
+  .chapter-head { grid-template-columns: 1fr; gap: 34px; }
+  .chapter-cover .frame { aspect-ratio: 1.6 !important; }
+  .chapter-next { grid-template-columns: 1fr; gap: 20px; margin-top: 76px; }
+  .chapter-next-fig { order: 1; aspect-ratio: 16 / 9; }
+  .chapter-next-body { order: 2; }
 }
 
 /* ————— 响应式：手机 ————— */

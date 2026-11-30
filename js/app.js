@@ -170,13 +170,29 @@
         '</div></a>';
     }).join('');
 
+    var cover = p.cover ? byId[p.cover] : null;
+    var nextCover = next && next.cover ? byId[next.cover] : null;
+
     view.innerHTML =
       '<section class="period-hero">' +
-        '<div class="kicker">第 ' + p.id + ' 章 · 共 ' + VGM.periods.length + ' 章</div>' +
-        '<div class="num">' + p.num + '</div>' +
-        '<h1 style="color:' + p.accent + '">' + esc(p.title) + '</h1>' +
-        '<div class="en">' + esc(p.en) + '</div>' +
-        '<div class="meta-line"><span><b>' + esc(p.years) + '</b></span><span>' + esc(p.places) + '</span><span>' + p.count + ' 件作品</span></div>' +
+        '<div class="chapter-head">' +
+          '<div class="chapter-copy">' +
+            '<div class="kicker">第 ' + p.id + ' 章 · 共 ' + VGM.periods.length + ' 章</div>' +
+            '<div class="num"><span>' + p.num + '</span></div>' +
+            '<h1 style="color:' + p.accent + '"><span class="line"><span>' + esc(p.title) + '</span></span></h1>' +
+            '<div class="en">' + esc(p.en) + '</div>' +
+            '<div class="hero-rule" aria-hidden="true"></div>' +
+            '<div class="meta-line"><span><b>' + esc(p.years) + '</b></span><span>' + esc(p.places) + '</span><span>' + list.length + ' 件作品</span></div>' +
+          '</div>' +
+          (cover
+            ? '<figure class="chapter-cover">' +
+                '<div class="frame" style="--ar:' + (cover.img.w / cover.img.h).toFixed(4) + '">' +
+                  '<img src="' + cover.img.thumb + '" data-hi="' + (cover.img.hero || cover.img.detail) + '" alt="' + esc(cover.zh) + '" decoding="async">' +
+                '</div>' +
+                '<figcaption><span>' + esc(cover.zh) + '</span><span>' + esc(cover.date) + '</span></figcaption>' +
+              '</figure>'
+            : '') +
+        '</div>' +
       '</section>' +
 
       (prev || next
@@ -187,7 +203,7 @@
         : '') +
 
       '<section class="preface">' +
-        '<h2>序 · PREFACE</h2>' +
+        '<h2>序</h2>' +
         prefaceHtml(p.preface) +
         '<p class="preface-sign">—— 本时期导览</p>' +
       '</section>' +
@@ -201,7 +217,21 @@
               '<p>序章已经把这段路讲完：他在安特卫普第一次撞见鲁本斯的红、第一次把日本浮世绘贴满墙壁，也第一次决定把自己画面里的泥土味调亮。</p>' +
               (next ? '<a class="btn primary" href="#/period/' + next.id + '">前往 ' + esc(next.title) + ' →</a>' : '') +
             '</div>') +
-      '</section>';
+      '</section>' +
+
+      (next
+        ? '<a class="chapter-next" href="#/period/' + next.id + '">' +
+            (nextCover
+              ? '<figure class="chapter-next-fig"><img src="' + (nextCover.img.thumb || nextCover.img.hero) + '" alt="' + esc(nextCover.zh) + '" loading="lazy" decoding="async"></figure>'
+              : '') +
+            '<div class="chapter-next-body">' +
+              '<span class="dir">下一章 · 第 ' + next.id + ' 章</span>' +
+              '<strong>' + next.num + '　' + esc(next.title) + '</strong>' +
+              '<span class="yrs">' + esc(next.years) + '　' + esc(next.places) + '</span>' +
+              '<span class="go">进入展厅<span class="arrow">→</span></span>' +
+            '</div>' +
+          '</a>'
+        : '');
 
     document.title = p.num + ' ' + p.title + '（' + p.years + '）· 梵高线上博物馆';
     setActiveNav(pid);
@@ -369,6 +399,16 @@
       if (im.complete && im.naturalWidth > 0) markLoaded(im);
     });
   }
+  /* 展厅封面先用本地缩略图顶上，高清图到达后再静默替换，避免空白等待 */
+  function upgradeCovers() {
+    Array.prototype.forEach.call(view.querySelectorAll('.chapter-cover img[data-hi]'), function (im) {
+      var hi = im.getAttribute('data-hi');
+      if (!hi || hi === im.getAttribute('src')) return;
+      var probe = new Image();
+      probe.onload = function () { im.src = hi; };
+      probe.src = hi;
+    });
+  }
 
   /* ———— 事件与路由 ———— */
   view.addEventListener('click', function (e) {
@@ -429,6 +469,7 @@
       else renderHome();
       window.scrollTo(0, 0);
       settleImages();
+      upgradeCovers();
       heroFrame = view.querySelector('.hero-fig .frame');
       countUpStats();
       onScroll();
