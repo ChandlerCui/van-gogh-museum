@@ -174,6 +174,19 @@
     var nextCover = next && next.cover ? byId[next.cover] : null;
 
     view.innerHTML =
+      '<div class="chapter-bar" aria-hidden="true">' +
+        '<div class="chapter-bar-inner">' +
+          '<span class="b-num" style="color:' + p.accent + '">' + p.num + '</span>' +
+          '<span class="b-title">' + esc(p.title) + '</span>' +
+          '<span class="b-meta">' + esc(p.years) + ' · ' + list.length + ' 件</span>' +
+          '<span class="b-nav">' +
+            (prev ? '<a href="#/period/' + prev.id + '" title="上一展厅：' + esc(prev.title) + '">←</a>' : '') +
+            (next ? '<a href="#/period/' + next.id + '" title="下一展厅：' + esc(next.title) + '">→</a>' : '') +
+          '</span>' +
+        '</div>' +
+        '<span class="b-line" aria-hidden="true"></span>' +
+      '</div>' +
+
       '<section class="period-hero">' +
         '<div class="chapter-head">' +
           '<div class="chapter-copy">' +
@@ -430,6 +443,10 @@
   /* ———— 路由 ———— */
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var heroFrame = null;
+  var chapterBar = null;
+  var chapterHero = null;
+  var chapterWorks = null;
+  var chapterTitleTop = 0;
 
   function fmtNum(n, pad) {
     if (!pad) return String(n);
@@ -471,6 +488,11 @@
       settleImages();
       upgradeCovers();
       heroFrame = view.querySelector('.hero-fig .frame');
+      chapterBar = view.querySelector('.chapter-bar');
+      chapterHero = view.querySelector('.period-hero');
+      chapterWorks = view.querySelector('.works-grid') || view.querySelector('.hall-empty');
+      var h1 = view.querySelector('.period-hero h1');
+      chapterTitleTop = h1 ? h1.getBoundingClientRect().top + window.scrollY : 0;
       countUpStats();
       onScroll();
     };
@@ -499,6 +521,21 @@
     }
     if (heroFrame && !reduceMotion && window.innerWidth > 1024) {
       heroFrame.style.transform = 'translate3d(0,' + (Math.min(y, 720) * 0.075).toFixed(1) + 'px,0)';
+    }
+    /* 展厅页：大标题滚到顶栏下方时，缩成左上角的吸顶条 */
+    if (chapterBar && chapterHero && chapterTitleTop) {
+      var headH = siteHeader ? siteHeader.offsetHeight : 0;
+      var t = Math.max(0, Math.min(1, (y + headH + 10 - chapterTitleTop) / (reduceMotion ? 1 : 250)));
+      chapterBar.style.top = headH + 'px';
+      chapterBar.style.setProperty('--t', t.toFixed(3));
+      chapterBar.classList.toggle('on', t > 0.01);
+      chapterHero.style.setProperty('--t', t.toFixed(3));
+      if (chapterWorks) {
+        var wt = chapterWorks.offsetTop;
+        var wh = chapterWorks.offsetHeight || 1;
+        var read = Math.max(0, Math.min(1, (y + window.innerHeight * 0.5 - wt) / wh));
+        chapterBar.style.setProperty('--read', read.toFixed(4));
+      }
     }
     if (toTop) toTop.classList.toggle('show', y > 760);
   }

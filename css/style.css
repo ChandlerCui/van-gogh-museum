@@ -389,6 +389,46 @@ button { font-family: inherit; cursor: pointer; }
 }
 .period-hero .meta-line b { color: var(--accent); font-weight: 600; }
 
+/* 章头随滚动缩小并吸附到左上角 */
+.period-hero .chapter-copy {
+  /* 向顶栏方向收紧并缩小，与吸顶条的出现接上同一段滚动 */
+  transform: translateY(calc(-26px * var(--t, 0))) scale(calc(1 - 0.35 * var(--t, 0)));
+  transform-origin: left top;
+  opacity: calc(1 - 3 * var(--t, 0));
+}
+.chapter-bar {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 46;
+  background: rgba(246, 243, 234, 0.97);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  opacity: var(--t, 0);
+  transform: translateY(calc((1 - var(--t, 0)) * -10px));
+  visibility: hidden;
+  pointer-events: none;
+}
+.chapter-bar.on { visibility: visible; pointer-events: auto; }
+.chapter-bar-inner {
+  max-width: 1240px; margin: 0 auto; padding: 11px 40px;
+  display: flex; align-items: center; gap: 14px;
+}
+.chapter-bar .b-num { font-size: 16px; font-weight: 600; line-height: 1; }
+.chapter-bar .b-title { font-size: 14px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; }
+.chapter-bar .b-meta {
+  font-family: var(--sans); font-size: 11.5px; color: var(--ink-3); letter-spacing: 0.04em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.chapter-bar .b-nav { margin-left: auto; display: flex; gap: 6px; }
+.chapter-bar .b-nav a {
+  width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line-2); color: var(--ink-2); font-size: 12px;
+  transition: color .22s ease, border-color .22s ease;
+}
+.chapter-bar .b-nav a:hover { color: var(--gold-deep); border-color: var(--gold); }
+.chapter-bar .b-line {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: var(--gold); transform: scaleX(var(--read, 0)); transform-origin: left center;
+}
+
 /* 本章封面：与首页主图同一套揭开方式 */
 .chapter-cover { margin: 0; width: 100%; }
 .chapter-cover .frame {
@@ -697,6 +737,7 @@ button { font-family: inherit; cursor: pointer; }
   .hero-fig figcaption,
   .period-hero .en, .period-hero .meta-line,
   .chapter-cover figcaption { opacity: 1 !important; transform: none !important; }
+  .period-hero .chapter-copy { opacity: 1 !important; }
   .hero-rule { transform: none !important; }
   .hero-fig .frame img { clip-path: none !important; }
   .is-loading img { opacity: 1 !important; }
@@ -776,6 +817,8 @@ button { font-family: inherit; cursor: pointer; }
   .timeline-years, .timeline-count { font-size: 10px; letter-spacing: 0.02em; }
   .timeline-count { margin-top: 8px; }
   .period-hero { padding-top: 48px; }
+  .chapter-bar-inner { padding: 10px 20px; gap: 10px; }
+  .chapter-bar .b-meta { display: none; }
   .preface { margin-top: 40px; }
   .preface p { font-size: 16px; line-height: 1.98; }
   .preface-year { font-size: 34px; padding-right: 10px; }
