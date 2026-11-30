@@ -95,8 +95,8 @@
     var chapters = VGM.periods.map(function (p, i) {
       var cover = p.cover && byId[p.cover];
       var excerpt = p.preface.replace(/\n/g, '').slice(0, 84) + '……';
-      return '<a class="chapter-card reveal" style="--i:' + (i > 6 ? 6 : i) + '" href="#/period/' + p.id + '">' +
-        '<figure class="chapter-fig">' + (cover ? '<img src="' + cover.img.thumb + '" alt="' + esc(cover.zh) + '" loading="lazy" decoding="async">' : '') +
+      return '<a class="chapter-card" href="#/period/' + p.id + '">' +
+        '<figure class="chapter-fig' + (cover ? ' is-loading' : '') + '">' + (cover ? '<img src="' + cover.img.thumb + '" alt="' + esc(cover.zh) + '" loading="lazy" decoding="async">' : '') +
         '<span class="chapter-badge">' + p.num + '</span></figure>' +
         '<div class="chapter-body">' +
         '<div class="chapter-title">' + esc(p.title) + '</div>' +
@@ -110,8 +110,9 @@
       '<section class="hero">' +
         '<div class="hero-grid">' +
           '<div class="hero-copy">' +
-            '<div class="kicker">ONLINE MUSEUM · 线上博物馆</div>' +
-            '<h1>梵高的<em>十年</em><br>与七个展厅</h1>' +
+            '<div class="kicker">一八八〇 — 一八九〇 · 七个展厅</div>' +
+            '<h1><span class="line"><span>梵高的<em>十年</em></span></span><span class="line"><span>与七个展厅</span></span></h1>' +
+            '<div class="hero-rule" aria-hidden="true"></div>' +
             '<p class="lead">从二十七岁在矿区拿起铅笔，到三十七岁倒在奥维尔的麦田边——文森特·梵高的创作生涯只有十年，却辗转七处居所，换了七种颜色。本馆按时间顺序将其分为七个时期，每章一篇序，每件作品皆有创作背景与赏析。</p>' +
             '<blockquote class="hero-quote">我想用作品打动人。我想让他们说：这个人感受得很深，这个人爱得很深。<small>—— 文森特·梵高，1880年7月，致提奥的信</small></blockquote>' +
             '<div class="hero-actions">' +
@@ -119,20 +120,20 @@
               (heroWork ? '<a class="btn" href="#/work/' + heroWork.id + '">直达《星月夜》</a>' : '') +
             '</div>' +
           '</div>' +
-          '<figure class="hero-fig reveal">' +
+          '<figure class="hero-fig">' +
             '<div class="frame"><img src="' + (heroWork.img.hero || heroWork.img.detail) + '" alt="' + esc(heroWork.zh) + '" decoding="async" fetchpriority="high"></div>' +
-            '<figcaption><span class="fig-index">FIG. 01</span><span>' + esc(heroWork.zh) + ' · ' + esc(heroWork.date) + ' · ' + esc(heroWork.location) + '</span></figcaption>' +
+            '<figcaption><span class="fig-index">图 01</span><span>' + esc(heroWork.zh) + ' · ' + esc(heroWork.date) + ' · ' + esc(heroWork.location) + '</span></figcaption>' +
           '</figure>' +
         '</div>' +
         '<div class="hero-meta">' +
-          '<div class="stat"><b data-count="' + total + '">' + total + '</b><span>件作品 · WORKS</span></div>' +
-          '<div class="stat"><b data-count="' + total2 + '" data-pad="1">' + pad(total2) + '</b><span>个展厅 · CHAPTERS</span></div>' +
-          '<div class="stat"><b>1880—1890</b><span>创作生涯 · YEARS</span></div>' +
+          '<div class="stat"><b data-count="' + total + '">' + total + '</b><span>件作品</span></div>' +
+          '<div class="stat"><b data-count="' + total2 + '" data-pad="1">' + pad(total2) + '</b><span>个展厅</span></div>' +
+          '<div class="stat"><b>1880—1890</b><span>创作生涯</span></div>' +
         '</div>' +
       '</section>' +
 
       '<section class="section route-band">' +
-        '<div class="section-head"><h2 class="section-title">参观动线</h2><span class="section-sub">A ROUTE THROUGH SEVEN CHAPTERS · 1880 — 1890 · 共 ' + total + ' 件作品</span></div>' +
+        '<div class="section-head"><h2 class="section-title">参观动线</h2><span class="section-sub">共 ' + total + ' 件作品 · 1880—1890</span></div>' +
         '<nav class="timeline">' + timeline + '</nav>' +
       '</section>' +
 
@@ -155,12 +156,12 @@
     var prev = VGM.periods.filter(function (x) { return x.id < p.id; }).pop();
     var next = VGM.periods.filter(function (x) { return x.id > p.id; })[0];
     var cards = list.map(function (w, i) {
-      return '<a class="work-card reveal" style="--i:' + (i > 8 ? 8 : i) + '" href="#/work/' + w.id + '">' +
-        '<figure class="work-card-fig">' +
+      return '<a class="work-card" href="#/work/' + w.id + '">' +
+        '<figure class="work-card-fig is-loading">' +
           '<img src="' + w.img.thumb + '" alt="' + esc(w.zh) + '" loading="lazy" decoding="async">' +
         '</figure>' +
         '<div class="work-card-body">' +
-          '<div class="work-card-line"><span class="work-index">NO. ' + pad(i + 1) + '</span>' +
+          '<div class="work-card-line"><span class="work-index">图 ' + pad(i + 1) + '</span>' +
             (w.featured ? '<span class="tag-featured">馆藏代表作</span>' : '') +
           '</div>' +
           '<h3>' + esc(w.zh) + '</h3>' +
@@ -171,7 +172,7 @@
 
     view.innerHTML =
       '<section class="period-hero">' +
-        '<div class="kicker">CHAPTER ' + p.id + ' / ' + VGM.periods.length + ' · ' + esc(p.en) + '</div>' +
+        '<div class="kicker">第 ' + p.id + ' 章 · 共 ' + VGM.periods.length + ' 章</div>' +
         '<div class="num">' + p.num + '</div>' +
         '<h1 style="color:' + p.accent + '">' + esc(p.title) + '</h1>' +
         '<div class="en">' + esc(p.en) + '</div>' +
@@ -237,8 +238,8 @@
     view.innerHTML =
       '<article class="work-page">' +
         '<div class="work-layout">' +
-          '<figure class="work-fig reveal">' +
-            '<div class="frame" data-idx="' + (i < 0 ? 0 : i) + '" data-zoom="' + w.img.zoom + '" data-zh="' + esc(w.zh) + '" data-cap="' + esc(w.en + ' · ' + w.date) + '">' +
+          '<figure class="work-fig">' +
+            '<div class="frame is-loading" data-idx="' + (i < 0 ? 0 : i) + '" data-zoom="' + w.img.zoom + '" data-zh="' + esc(w.zh) + '" data-cap="' + esc(w.en + ' · ' + w.date) + '">' +
               '<img src="' + w.img.detail + '" alt="' + esc(w.zh) + '" decoding="async" fetchpriority="high">' +
               '<span class="zoom-hint">点击放大观看</span>' +
             '</div>' +
@@ -283,8 +284,8 @@
 
     var cards = hits.map(function (w) {
       var p = byPeriod[w.period];
-      return '<a class="work-card reveal" href="#/work/' + w.id + '">' +
-        '<figure class="work-card-fig">' +
+      return '<a class="work-card" href="#/work/' + w.id + '">' +
+        '<figure class="work-card-fig is-loading">' +
           '<img src="' + w.img.thumb + '" alt="' + esc(w.zh) + '" loading="lazy" decoding="async">' +
         '</figure>' +
         '<div class="work-card-body">' +
@@ -298,7 +299,7 @@
     view.innerHTML =
       '<section class="search-page">' +
         '<div class="search-head">' +
-          '<div class="kicker">SEARCH · 馆内检索</div>' +
+          '<div class="kicker">馆内检索</div>' +
           '<h1>“' + esc(q) + '” 的检索结果</h1>' +
         '</div>' +
         (hits.length
@@ -352,21 +353,21 @@
     else if (e.key === 'ArrowRight') stepLightbox(1);
   });
 
-  /* ———— 进场动画 ———— */
-  var observer = ('IntersectionObserver' in window)
-    ? new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) { en.target.classList.add('in'); observer.unobserve(en.target); }
-        });
-      }, { threshold: 0.06 })
-    : null;
-
-  function armReveals() {
-    if (!observer) {
-      Array.prototype.forEach.call(view.querySelectorAll('.reveal'), function (el) { el.classList.add('in'); });
-      return;
-    }
-    Array.prototype.forEach.call(view.querySelectorAll('.reveal:not(.in)'), function (el) { observer.observe(el); });
+  /* ———— 图片骨架：加载完成后淡入，避免慢图留下白块 ———— */
+  function markLoaded(img) {
+    var box = img.closest('.is-loading');
+    if (box) box.classList.add('is-loaded');
+  }
+  document.addEventListener('load', function (e) {
+    if (e.target && e.target.tagName === 'IMG') markLoaded(e.target);
+  }, true);
+  document.addEventListener('error', function (e) {
+    if (e.target && e.target.tagName === 'IMG') markLoaded(e.target);
+  }, true);
+  function settleImages() {
+    Array.prototype.forEach.call(view.querySelectorAll('.is-loading img'), function (im) {
+      if (im.complete && im.naturalWidth > 0) markLoaded(im);
+    });
   }
 
   /* ———— 事件与路由 ———— */
@@ -427,10 +428,7 @@
       else if ((m = h.match(/^#\/search\/(.+)$/))) renderSearch(decodeURIComponent(m[1]));
       else renderHome();
       window.scrollTo(0, 0);
-      view.classList.remove('view-enter');
-      void view.offsetWidth;
-      view.classList.add('view-enter');
-      armReveals();
+      settleImages();
       heroFrame = view.querySelector('.hero-fig .frame');
       countUpStats();
       onScroll();
