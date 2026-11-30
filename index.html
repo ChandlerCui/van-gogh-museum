@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>梵高线上博物馆 · Van Gogh Online Museum</title>
 <meta name="description" content="按创作生涯七个时期收录梵高代表作的线上博物馆：每件作品附创作背景与赏析。">
-<link rel="stylesheet" href="css/style.css?v=20261113c">
+<link rel="stylesheet" href="css/style.css?v=20261130b">
 <link rel="preload" as="image" href="assets/img/p4-starry-night-d.jpg" fetchpriority="high">
 </head>
 <body>
@@ -46,15 +46,22 @@
   </div>
 </footer>
 
-<div class="lightbox" id="lightbox" hidden>
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="作品大图">
   <button class="lightbox-close" id="lightboxClose" aria-label="关闭">×</button>
+  <button class="lightbox-nav prev" id="lightboxPrev" aria-label="上一件作品">←</button>
   <figure class="lightbox-fig">
     <img id="lightboxImg" src="" alt="">
-    <figcaption id="lightboxCaption"></figcaption>
+    <figcaption>
+      <span id="lightboxCaption"></span>
+      <span class="lightbox-count" id="lightboxCount"></span>
+    </figcaption>
   </figure>
+  <button class="lightbox-nav next" id="lightboxNext" aria-label="下一件作品">→</button>
 </div>
 
-<script src="js/data.js?v=20261113c"></script>
-<script src="js/app.js?v=20261113c"></script>
+<button class="to-top" id="toTop" aria-label="回到顶部">↑</button>
+
+<script src="js/data.js?v=20261130b"></script>
+<script src="js/app.js?v=20261130b"></script>
 </body>
 </html>

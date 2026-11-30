@@ -15,6 +15,10 @@
   var lightbox = document.getElementById('lightbox');
   var lightboxImg = document.getElementById('lightboxImg');
   var lightboxCaption = document.getElementById('lightboxCaption');
+  var lightboxPrev = document.getElementById('lightboxPrev');
+  var lightboxNext = document.getElementById('lightboxNext');
+  var lightboxCount = document.getElementById('lightboxCount');
+  var toTop = document.getElementById('toTop');
 
   var byId = {};
   VGM.works.forEach(function (w) { byId[w.id] = w; });
@@ -75,6 +79,7 @@
   function renderHome() {
     var heroWork = byId['p4-starry-night'] || VGM.works[0];
     var total = VGM.works.length;
+    lbList = [];
 
     var total2 = VGM.periods.length;
     var timeline = VGM.periods.map(function (p, i) {
@@ -120,8 +125,8 @@
           '</figure>' +
         '</div>' +
         '<div class="hero-meta">' +
-          '<div class="stat"><b>' + total + '</b><span>件作品 · WORKS</span></div>' +
-          '<div class="stat"><b>' + pad(total2) + '</b><span>个展厅 · CHAPTERS</span></div>' +
+          '<div class="stat"><b data-count="' + total + '">' + total + '</b><span>件作品 · WORKS</span></div>' +
+          '<div class="stat"><b data-count="' + total2 + '" data-pad="1">' + pad(total2) + '</b><span>个展厅 · CHAPTERS</span></div>' +
           '<div class="stat"><b>1880—1890</b><span>创作生涯 · YEARS</span></div>' +
         '</div>' +
       '</section>' +
@@ -146,6 +151,7 @@
     if (!p) { location.hash = '#/'; return; }
 
     var list = worksOf(pid);
+    lbList = [];
     var prev = VGM.periods.filter(function (x) { return x.id < p.id; }).pop();
     var next = VGM.periods.filter(function (x) { return x.id > p.id; })[0];
     var cards = list.map(function (w, i) {
@@ -223,11 +229,16 @@
         : '') +
       '</div>';
 
+    lbList = list.map(function (x) {
+      return { zoom: x.img.zoom, zh: x.zh, cap: x.en + ' · ' + x.date };
+    });
+    lbIndex = i < 0 ? 0 : i;
+
     view.innerHTML =
       '<article class="work-page">' +
         '<div class="work-layout">' +
           '<figure class="work-fig reveal">' +
-            '<div class="frame" data-zoom="' + w.img.zoom + '" data-zh="' + esc(w.zh) + '" data-cap="' + esc(w.en + ' · ' + w.date) + '">' +
+            '<div class="frame" data-idx="' + (i < 0 ? 0 : i) + '" data-zoom="' + w.img.zoom + '" data-zh="' + esc(w.zh) + '" data-cap="' + esc(w.en + ' · ' + w.date) + '">' +
               '<img src="' + w.img.detail + '" alt="' + esc(w.zh) + '" decoding="async" fetchpriority="high">' +
               '<span class="zoom-hint">点击放大观看</span>' +
             '</div>' +
@@ -263,6 +274,7 @@
   /* ———— 搜索页 ———— */
   function renderSearch(q) {
     var kw = (q || '').trim().toLowerCase();
+    lbList = [];
     var hits = kw
       ? VGM.works.filter(function (w) {
           return (w.zh + ' ' + w.en + ' ' + w.date + ' ' + w.location + ' ' + byPeriod[w.period].title).toLowerCase().indexOf(kw) > -1;
@@ -298,13 +310,30 @@
     setActiveNav(null);
   }
 
-  /* ———— 灯箱 ———— */
-  function openLightbox(frame) {
-    lightboxImg.src = frame.getAttribute('data-zoom');
-    lightboxImg.alt = frame.getAttribute('data-zh');
-    lightboxCaption.textContent = frame.getAttribute('data-zh') + '　' + frame.getAttribute('data-cap');
+  /* ———— 灯箱：同一展厅内左右翻看 ———— */
+  var lbList = [], lbIndex = 0;
+  function paintLightbox() {
+    var it = lbList[lbIndex];
+    if (!it) return;
+    lightboxImg.src = it.zoom;
+    lightboxImg.alt = it.zh;
+    lightboxCaption.textContent = it.zh + '　' + it.cap;
+    var many = lbList.length > 1;
+    lightboxCount.textContent = many ? (lbIndex + 1) + ' / ' + lbList.length : '';
+    lightboxPrev.hidden = !many;
+    lightboxNext.hidden = !many;
+  }
+  function openLightbox(idx) {
+    if (!lbList.length) return;
+    lbIndex = Math.max(0, Math.min(lbList.length - 1, idx || 0));
+    paintLightbox();
     lightbox.hidden = false;
     document.body.style.overflow = 'hidden';
+  }
+  function stepLightbox(d) {
+    if (lbList.length < 2) return;
+    lbIndex = (lbIndex + d + lbList.length) % lbList.length;
+    paintLightbox();
   }
   function closeLightbox() {
     lightbox.hidden = true;
@@ -313,9 +342,14 @@
   }
   lightbox.addEventListener('click', function (e) {
     if (e.target === lightbox || e.target.closest('.lightbox-close')) closeLightbox();
+    else if (e.target.closest('#lightboxPrev')) stepLightbox(-1);
+    else if (e.target.closest('#lightboxNext')) stepLightbox(1);
   });
   document.addEventListener('keydown', function (e) {
+    if (lightbox.hidden) return;
     if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') stepLightbox(-1);
+    else if (e.key === 'ArrowRight') stepLightbox(1);
   });
 
   /* ———— 进场动画 ———— */
@@ -338,7 +372,7 @@
   /* ———— 事件与路由 ———— */
   view.addEventListener('click', function (e) {
     var frame = e.target.closest('.work-fig .frame');
-    if (frame) openLightbox(frame);
+    if (frame) openLightbox(parseInt(frame.getAttribute('data-idx'), 10) || 0);
     var cardFig = e.target.closest('.work-card-fig');
     if (cardFig) {
       var card = e.target.closest('.work-card');
@@ -352,37 +386,89 @@
     location.hash = q ? '#/search/' + encodeURIComponent(q) : '#/';
   });
 
+  /* ———— 路由 ———— */
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var heroFrame = null;
+
+  function fmtNum(n, pad) {
+    if (!pad) return String(n);
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  /* 首页数字从 0 递进到位，只在首屏可见时播放一次 */
+  function countUpStats() {
+    var nums = view.querySelectorAll('.hero-meta b[data-count]');
+    Array.prototype.forEach.call(nums, function (el) {
+      var target = parseInt(el.getAttribute('data-count'), 10);
+      var pad = el.getAttribute('data-pad') === '1';
+      if (reduceMotion || !window.requestAnimationFrame || isNaN(target)) {
+        el.textContent = fmtNum(target, pad);
+        return;
+      }
+      var t0 = 0;
+      var dur = 880;
+      requestAnimationFrame(function tick(now) {
+        if (!t0) t0 = now;
+        var t = Math.min(1, (now - t0) / dur);
+        var eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = fmtNum(Math.round(target * eased), pad);
+        if (t < 1) requestAnimationFrame(tick);
+      });
+    });
+  }
+
   function route() {
-    var h = location.hash || '#/';
-    var m;
-    if (h === '#/' || h === '#') renderHome();
-    else if ((m = h.match(/^#\/period\/(\d+)$/))) renderPeriod(parseInt(m[1], 10));
-    else if ((m = h.match(/^#\/work\/([A-Za-z0-9_-]+)$/))) renderWork(m[1]);
-    else if ((m = h.match(/^#\/search\/(.+)$/))) renderSearch(decodeURIComponent(m[1]));
-    else renderHome();
-    window.scrollTo(0, 0);
-    view.classList.remove('view-enter');
-    void view.offsetWidth;
-    view.classList.add('view-enter');
-    armReveals();
+    var render = function () {
+      var h = location.hash || '#/';
+      var m;
+      if (h === '#/' || h === '#') renderHome();
+      else if ((m = h.match(/^#\/period\/(\d+)$/))) renderPeriod(parseInt(m[1], 10));
+      else if ((m = h.match(/^#\/work\/([A-Za-z0-9_-]+)$/))) renderWork(m[1]);
+      else if ((m = h.match(/^#\/search\/(.+)$/))) renderSearch(decodeURIComponent(m[1]));
+      else renderHome();
+      window.scrollTo(0, 0);
+      view.classList.remove('view-enter');
+      void view.offsetWidth;
+      view.classList.add('view-enter');
+      armReveals();
+      heroFrame = view.querySelector('.hero-fig .frame');
+      countUpStats();
+      onScroll();
+    };
+    /* 支持时用 View Transitions 做页面间的交叉淡入，不支持则直接切换 */
+    if (document.startViewTransition && !reduceMotion) {
+      document.startViewTransition(render);
+    } else {
+      render();
+    }
   }
 
   buildNav();
   window.addEventListener('hashchange', route);
   route();
 
-  /* ———— 顶栏滚动态与阅读进度 ———— */
+  /* ———— 顶栏滚动态、阅读进度、首屏视差、回顶按钮 ———— */
   var siteHeader = document.querySelector('.site-header');
   var scrollProgress = document.querySelector('.scroll-progress');
   function onScroll() {
-    if (siteHeader) siteHeader.classList.toggle('scrolled', window.scrollY > 8);
+    var y = window.scrollY || 0;
+    if (siteHeader) siteHeader.classList.toggle('scrolled', y > 8);
     if (scrollProgress) {
       var range = document.documentElement.scrollHeight - window.innerHeight;
-      var ratio = range > 0 ? window.scrollY / range : 0;
+      var ratio = range > 0 ? y / range : 0;
       document.documentElement.style.setProperty('--progress', Math.min(1, Math.max(0, ratio)).toFixed(4));
     }
+    if (heroFrame && !reduceMotion && window.innerWidth > 1024) {
+      heroFrame.style.transform = 'translate3d(0,' + (Math.min(y, 720) * 0.075).toFixed(1) + 'px,0)';
+    }
+    if (toTop) toTop.classList.toggle('show', y > 760);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
+  if (toTop) {
+    toTop.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
   onScroll();
 })();
